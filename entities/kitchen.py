@@ -1,6 +1,7 @@
 import pygame
 import random
 from config import *
+from utils.font_utils import get_font
 
 class Kitchen:
     def __init__(self):
@@ -9,6 +10,7 @@ class Kitchen:
         self.stove_level = 1
         self.fridge_level = 1
         self.counter_level = 1
+        self.font = get_font(18)
         self.setup_kitchen()
         
     def reset(self):
@@ -75,13 +77,13 @@ class Kitchen:
         return None
         
     def render(self, screen, offset_x=0, offset_y=0):
-        pygame.draw.rect(screen, CREAM, 
+        pygame.draw.rect(screen, (240, 235, 220), 
                         (offset_x, offset_y, KITCHEN_WIDTH, KITCHEN_HEIGHT))
         
         for i in range(0, KITCHEN_WIDTH, TILE_SIZE):
             for j in range(0, KITCHEN_HEIGHT, TILE_SIZE):
                 if (i // TILE_SIZE + j // TILE_SIZE) % 2 == 0:
-                    pygame.draw.rect(screen, (250, 248, 220), 
+                    pygame.draw.rect(screen, (250, 245, 230), 
                                    (offset_x + i, offset_y + j, TILE_SIZE, TILE_SIZE))
                                    
         for facility in self.facilities:
@@ -111,6 +113,7 @@ class Fridge:
         self.capacity = FRIDGE_INITIAL_CAPACITY if level == 1 else FRIDGE_UPGRADE_CAPACITY
         self.inventory = {}
         self.selected_ingredient = None
+        self.font = get_font(18)
         
     def get_rect(self):
         return pygame.Rect(self.x - self.width // 2, self.y - self.height // 2,
@@ -139,10 +142,10 @@ class Fridge:
         x = int(self.x + offset_x)
         y = int(self.y + offset_y)
         
-        pygame.draw.rect(screen, STEEL_GRAY, 
+        pygame.draw.rect(screen, (180, 190, 200), 
                         (x - self.width // 2, y - self.height // 2, 
                          self.width, self.height))
-        pygame.draw.rect(screen, LIGHT_GRAY, 
+        pygame.draw.rect(screen, (220, 230, 240), 
                         (x - self.width // 2, y - self.height // 2, 
                          self.width, self.height), 3)
                          
@@ -153,13 +156,12 @@ class Fridge:
                         (x - self.width // 2 + 5, y - self.height // 2 + 40,
                          self.width - 10, 30))
                          
-        pygame.draw.rect(screen, DARK_GRAY,
+        pygame.draw.rect(screen, (100, 100, 110),
                         (x - 5, y - self.height // 2 + 10, 10, 20))
-        pygame.draw.rect(screen, DARK_GRAY,
+        pygame.draw.rect(screen, (100, 100, 110),
                         (x - 5, y - self.height // 2 + 45, 10, 20))
                         
-        font = pygame.font.Font(None, 20)
-        text = font.render("冰箱", True, BLACK)
+        text = self.font.render("冰箱", True, BLACK)
         screen.blit(text, (x - text.get_width() // 2, y + self.height // 2 + 5))
 
 
@@ -174,6 +176,7 @@ class Stove:
         self.cooking_progress = 0
         self.cooking_time = 0
         self.quality = 0
+        self.font = get_font(18)
         
     def get_rect(self):
         return pygame.Rect(self.x - self.width // 2, self.y - self.height // 2,
@@ -209,14 +212,14 @@ class Stove:
         x = int(self.x + offset_x)
         y = int(self.y + offset_y)
         
-        pygame.draw.rect(screen, DARK_GRAY,
+        pygame.draw.rect(screen, (80, 80, 90),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height))
-        pygame.draw.rect(screen, BLACK,
+        pygame.draw.rect(screen, (40, 40, 50),
                         (x - self.width // 2 + 5, y - self.height // 2 + 5,
                          self.width - 10, self.height - 15))
                          
-        burner_color = (255, 100, 50) if self.is_cooking else (50, 50, 50)
+        burner_color = (255, 100, 50) if self.is_cooking else (60, 60, 70)
         pygame.draw.circle(screen, burner_color, (x - 15, y - 5), 12)
         pygame.draw.circle(screen, burner_color, (x + 15, y - 5), 12)
         
@@ -231,8 +234,7 @@ class Stove:
                                (x - self.width // 2 + 5, y + self.height // 2 - 10,
                                 self.width - 10, 5))
                                 
-        font = pygame.font.Font(None, 20)
-        text = font.render("炉灶", True, WHITE)
+        text = self.font.render("炉灶", True, WHITE)
         screen.blit(text, (x - text.get_width() // 2, y + self.height // 2 - 25))
 
 
@@ -243,6 +245,7 @@ class ServingCounter:
         self.width = 80
         self.height = 40
         self.items = []
+        self.font = get_font(18)
         
     def get_rect(self):
         return pygame.Rect(self.x - self.width // 2, self.y - self.height // 2,
@@ -261,18 +264,17 @@ class ServingCounter:
         x = int(self.x + offset_x)
         y = int(self.y + offset_y)
         
-        pygame.draw.rect(screen, WOOD_BROWN,
+        pygame.draw.rect(screen, (140, 100, 60),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height))
-        pygame.draw.rect(screen, BROWN,
+        pygame.draw.rect(screen, (100, 70, 40),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height), 3)
                          
         for i, item in enumerate(self.items[:3]):
             item.render(screen, x - 25 + i * 25, y)
             
-        font = pygame.font.Font(None, 20)
-        text = font.render("上菜区", True, WHITE)
+        text = self.font.render("上菜区", True, WHITE)
         screen.blit(text, (x - text.get_width() // 2, y - self.height // 2 - 15))
 
 
@@ -284,6 +286,7 @@ class Counter:
         self.height = 40
         self.level = level
         self.item = None
+        self.font = get_font(18)
         
     def get_rect(self):
         return pygame.Rect(self.x - self.width // 2, self.y - self.height // 2,
@@ -306,18 +309,17 @@ class Counter:
         x = int(self.x + offset_x)
         y = int(self.y + offset_y)
         
-        pygame.draw.rect(screen, WOOD_BROWN,
+        pygame.draw.rect(screen, (140, 100, 60),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height))
-        pygame.draw.rect(screen, BROWN,
+        pygame.draw.rect(screen, (100, 70, 40),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height), 2)
                          
         if self.item:
             self.item.render(screen, x, y)
             
-        font = pygame.font.Font(None, 20)
-        text = font.render("操作台", True, WHITE)
+        text = self.font.render("操作台", True, WHITE)
         screen.blit(text, (x - text.get_width() // 2, y - self.height // 2 - 15))
 
 
@@ -327,6 +329,7 @@ class TrashBin:
         self.y = y
         self.width = 40
         self.height = 50
+        self.font = get_font(16)
         
     def get_rect(self):
         return pygame.Rect(self.x - self.width // 2, self.y - self.height // 2,
@@ -336,13 +339,12 @@ class TrashBin:
         x = int(self.x + offset_x)
         y = int(self.y + offset_y)
         
-        pygame.draw.rect(screen, DARK_GRAY,
+        pygame.draw.rect(screen, (60, 60, 70),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height))
-        pygame.draw.rect(screen, GRAY,
+        pygame.draw.rect(screen, (100, 100, 110),
                         (x - self.width // 2, y - self.height // 2,
                          self.width, self.height), 2)
                          
-        font = pygame.font.Font(None, 18)
-        text = font.render("垃圾桶", True, WHITE)
+        text = self.font.render("垃圾桶", True, WHITE)
         screen.blit(text, (x - text.get_width() // 2, y + self.height // 2 + 5))

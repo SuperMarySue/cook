@@ -77,7 +77,7 @@ class GameManager:
     def update_transition(self, dt):
         if self.transition_alpha < 255:
             self.transition_alpha = min(255, self.transition_alpha + 500 * dt)
-            if self.transition_alpha >= 255:
+            if self.transition_alpha >= 255 and self.transition_target is not None:
                 self.state = self.transition_target
                 self.transition_target = None
         else:

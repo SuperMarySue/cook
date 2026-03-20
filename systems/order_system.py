@@ -1,6 +1,7 @@
 import pygame
 import random
 from config import *
+from utils.font_utils import get_font
 
 class Order:
     def __init__(self, customer, recipe_name, recipe_data):
@@ -37,6 +38,8 @@ class OrderSystem:
         self.resource_system = resource_system
         self.completed_orders = 0
         self.failed_orders = 0
+        self.font = get_font(24)
+        self.name_font = get_font(20)
         
     def create_order(self, customer):
         available_recipes = [(name, data) for name, data in RECIPES.items() if data['unlocked']]
@@ -98,30 +101,28 @@ class OrderSystem:
         self.failed_orders = 0
         
     def render_orders(self, screen, x, y):
-        font = pygame.font.Font(None, 24)
-        title = font.render("当前订单", True, BLACK)
+        title = self.font.render("当前订单", True, WHITE)
         screen.blit(title, (x, y))
         
         y_offset = 30
         for i, order in enumerate(self.get_active_orders()[:5]):
             order_y = y + y_offset + i * 60
             
-            pygame.draw.rect(screen, WHITE, (x, order_y, 180, 55))
-            pygame.draw.rect(screen, BLACK, (x, order_y, 180, 55), 2)
+            pygame.draw.rect(screen, (50, 50, 60), (x, order_y, 180, 55))
+            pygame.draw.rect(screen, (100, 100, 120), (x, order_y, 180, 55), 2)
             
-            name_font = pygame.font.Font(None, 20)
-            name_text = name_font.render(order.recipe['name'], True, BLACK)
+            name_text = self.name_font.render(order.recipe['name'], True, WHITE)
             screen.blit(name_text, (x + 5, order_y + 5))
             
             time_ratio = max(0, order.time_remaining / order.time_limit)
             bar_width = int(160 * time_ratio)
             bar_color = GREEN if time_ratio > 0.5 else ORANGE if time_ratio > 0.25 else RED
             pygame.draw.rect(screen, bar_color, (x + 5, order_y + 25, bar_width, 8))
-            pygame.draw.rect(screen, BLACK, (x + 5, order_y + 25, 160, 8), 1)
+            pygame.draw.rect(screen, WHITE, (x + 5, order_y + 25, 160, 8), 1)
             
             ing_x = x + 5
             for ing_type in order.ingredients[:4]:
                 color = INGREDIENTS[ing_type]['color']
                 pygame.draw.circle(screen, color, (ing_x + 8, order_y + 45), 6)
-                pygame.draw.circle(screen, BLACK, (ing_x + 8, order_y + 45), 6, 1)
+                pygame.draw.circle(screen, WHITE, (ing_x + 8, order_y + 45), 6, 1)
                 ing_x += 16

@@ -1,13 +1,16 @@
 import pygame
 from config import *
+from utils.font_utils import get_font
 
 class MenuScene:
     def __init__(self, game_manager):
         self.game_manager = game_manager
         self.selected_option = 0
         self.options = ['开始游戏', '继续存档', '设置']
-        self.title_font = pygame.font.Font(None, 72)
-        self.option_font = pygame.font.Font(None, 48)
+        self.title_font = get_font(72)
+        self.option_font = get_font(48)
+        self.subtitle_font = get_font(36)
+        self.hint_font = get_font(24)
         
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -48,19 +51,18 @@ class MenuScene:
         pass
         
     def render(self, screen):
-        screen.fill((30, 30, 50))
+        screen.fill((50, 50, 80))
         
         for i in range(20):
             for j in range(15):
                 if (i + j) % 2 == 0:
-                    pygame.draw.rect(screen, (35, 35, 55), (i * 64, j * 48, 64, 48))
+                    pygame.draw.rect(screen, (55, 55, 90), (i * 64, j * 48, 64, 48))
                     
         title = self.title_font.render("米其林之路", True, YELLOW)
         title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 150))
         screen.blit(title, title_rect)
         
-        subtitle_font = pygame.font.Font(None, 36)
-        subtitle = subtitle_font.render("餐厅经营与烹饪游戏", True, WHITE)
+        subtitle = self.subtitle_font.render("餐厅经营与烹饪游戏", True, WHITE)
         subtitle_rect = subtitle.get_rect(center=(SCREEN_WIDTH // 2, 220))
         screen.blit(subtitle, subtitle_rect)
         
@@ -70,7 +72,7 @@ class MenuScene:
         for i, option in enumerate(self.options):
             if i == self.selected_option:
                 color = YELLOW
-                pygame.draw.rect(screen, (60, 60, 80), 
+                pygame.draw.rect(screen, (80, 80, 110), 
                                (center_x - 120, start_y + i * 70 - 25, 240, 50))
             else:
                 color = WHITE
@@ -79,8 +81,7 @@ class MenuScene:
             text_rect = text.get_rect(center=(center_x, start_y + i * 70))
             screen.blit(text, text_rect)
             
-        hint_font = pygame.font.Font(None, 24)
-        hint = hint_font.render("使用上下键选择，回车确认", True, LIGHT_GRAY)
+        hint = self.hint_font.render("使用上下键选择，回车确认", True, LIGHT_GRAY)
         hint_rect = hint.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 50))
         screen.blit(hint, hint_rect)
 
@@ -88,6 +89,7 @@ class MenuScene:
 class GameScene:
     def __init__(self, game_manager):
         self.game_manager = game_manager
+        self.font = get_font(24)
         
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -220,7 +222,7 @@ class GameScene:
             self.game_manager.start_transition(GAME_STATE_VICTORY)
             
     def render(self, screen):
-        screen.fill((40, 40, 60))
+        screen.fill((60, 60, 90))
         
         kitchen_offset_x = 50
         kitchen_offset_y = 60
@@ -252,8 +254,7 @@ class GameScene:
         pygame.draw.rect(screen, WOOD_BROWN, (dining_x, dining_y, dining_width, dining_height))
         pygame.draw.rect(screen, BROWN, (dining_x, dining_y, dining_width, dining_height), 3)
         
-        font = pygame.font.Font(None, 24)
-        text = font.render("用餐区", True, WHITE)
+        text = self.font.render("用餐区", True, WHITE)
         screen.blit(text, (dining_x + 10, dining_y + 10))
         
         seats = [(dining_x + 60, dining_y + 100), (dining_x + 180, dining_y + 100),
@@ -278,7 +279,8 @@ class PauseScene:
         self.game_manager = game_manager
         self.selected_option = 0
         self.options = ['继续游戏', '保存游戏', '返回主菜单']
-        self.font = pygame.font.Font(None, 48)
+        self.font = get_font(48)
+        self.title_font = get_font(72)
         
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -308,8 +310,7 @@ class PauseScene:
         overlay.set_alpha(150)
         screen.blit(overlay, (0, 0))
         
-        title_font = pygame.font.Font(None, 72)
-        title = title_font.render("游戏暂停", True, WHITE)
+        title = self.title_font.render("游戏暂停", True, WHITE)
         title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 200))
         screen.blit(title, title_rect)
         
@@ -328,7 +329,8 @@ class DayEndScene:
         self.game_manager = game_manager
         self.selected_option = 0
         self.options = ['升级设备', '进货食材', '开始新的一天']
-        self.font = pygame.font.Font(None, 36)
+        self.font = get_font(36)
+        self.title_font = get_font(56)
         self.animation_progress = 0
         
     def handle_event(self, event):
@@ -358,33 +360,31 @@ class DayEndScene:
         self.animation_progress = min(1, self.animation_progress + dt * 2)
         
     def render(self, screen):
-        screen.fill((30, 30, 40))
+        screen.fill((45, 45, 65))
         
-        title_font = pygame.font.Font(None, 56)
-        title = title_font.render(f"第 {self.game_manager.day_number} 天 结算", True, YELLOW)
+        title = self.title_font.render(f"第 {self.game_manager.day_number} 天 结算", True, YELLOW)
         title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 100))
         screen.blit(title, title_rect)
         
         stats_y = 180
-        stats_font = pygame.font.Font(None, 36)
         
-        earnings_text = stats_font.render(
+        earnings_text = self.font.render(
             f"今日收入: {self.game_manager.resource_system.day_earnings} 金币", True, GREEN)
         screen.blit(earnings_text, (SCREEN_WIDTH // 2 - 120, stats_y))
         
-        total_text = stats_font.render(
+        total_text = self.font.render(
             f"总金币: {self.game_manager.resource_system.gold}", True, YELLOW)
         screen.blit(total_text, (SCREEN_WIDTH // 2 - 120, stats_y + 40))
         
-        completed_text = stats_font.render(
+        completed_text = self.font.render(
             f"完成订单: {self.game_manager.order_system.completed_orders}", True, WHITE)
         screen.blit(completed_text, (SCREEN_WIDTH // 2 - 120, stats_y + 80))
         
-        failed_text = stats_font.render(
+        failed_text = self.font.render(
             f"失败订单: {self.game_manager.order_system.failed_orders}", True, RED)
         screen.blit(failed_text, (SCREEN_WIDTH // 2 - 120, stats_y + 120))
         
-        reputation_text = stats_font.render(
+        reputation_text = self.font.render(
             f"声誉: {self.game_manager.resource_system.reputation}", True, WHITE)
         screen.blit(reputation_text, (SCREEN_WIDTH // 2 - 120, stats_y + 160))
         
@@ -403,7 +403,9 @@ class UpgradeScene:
         self.game_manager = game_manager
         self.selected_item = 0
         self.items = ['炉灶升级', '冰箱升级', '解锁菜谱', '返回']
-        self.font = pygame.font.Font(None, 36)
+        self.font = get_font(36)
+        self.title_font = get_font(56)
+        self.gold_font = get_font(36)
         
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -448,15 +450,13 @@ class UpgradeScene:
         pass
         
     def render(self, screen):
-        screen.fill((30, 30, 40))
+        screen.fill((45, 45, 65))
         
-        title_font = pygame.font.Font(None, 56)
-        title = title_font.render("升级商店", True, YELLOW)
+        title = self.title_font.render("升级商店", True, YELLOW)
         title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 80))
         screen.blit(title, title_rect)
         
-        gold_font = pygame.font.Font(None, 36)
-        gold_text = gold_font.render(f"金币: {self.game_manager.resource_system.gold}", True, YELLOW)
+        gold_text = self.gold_font.render(f"金币: {self.game_manager.resource_system.gold}", True, YELLOW)
         screen.blit(gold_text, (50, 130))
         
         center_x = SCREEN_WIDTH // 2
